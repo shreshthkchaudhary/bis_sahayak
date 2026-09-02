@@ -42,6 +42,31 @@ const KB = [
     code: "BIS-CAD",
     title: "Consumer Complaints & Grievance Redressal",
     text: "If a hallmarked or ISI-marked product turns out to be substandard, a consumer can file a complaint with BIS through the BIS Care app, the website portal, or the regional office, attaching purchase proof and product details. BIS investigates the complaint, can order the item retested, and takes action against the licensee ranging from a warning to cancellation of the certification if the product fails to meet the standard."
+  },
+  {
+    code: "IS 10500:2012",
+    title: "Drinking Water Specifications",
+    text: "This standard prescribes the requirements and methods of sampling and testing for drinking water. It sets permissible limits for various physical, chemical, and microbiological parameters to ensure water is safe for human consumption. Bottled or packaged drinking water must conform to these stringent standards and bear the ISI mark."
+  },
+  {
+    code: "IS 9873",
+    title: "Safety of Toys",
+    text: "To ensure children's safety, toys manufactured or imported into India must comply with the IS 9873 series of standards. These cover physical and mechanical properties, flammability, and the migration of certain toxic elements. Only toys meeting these requirements and carrying the ISI mark can be legally sold in the Indian market."
+  },
+  {
+    code: "IS/ISO 13485",
+    title: "Medical Devices Quality Management",
+    text: "For medical devices, the IS/ISO 13485 standard outlines the requirements for a comprehensive quality management system. It ensures that manufacturers consistently produce devices that are safe and meet regulatory requirements, covering everything from design and development to production and installation."
+  },
+  {
+    code: "IS 15298",
+    title: "Safety Footwear",
+    text: "Personal protective equipment like safety footwear is covered under IS 15298. This standard specifies requirements for safety shoes used in industrial environments, including slip resistance, toe protection against impacts, and ergonomic design, ensuring the safety of workers."
+  },
+  {
+    code: "IS 1165:2002",
+    title: "Milk Powder",
+    text: "Milk powder sold in the market must comply with IS 1165, which specifies the hygiene, manufacturing, and chemical requirements for both whole and skimmed milk powder. It ensures the product is free from adulterants, pathogens, and retains its nutritional value, making it safe for direct consumption."
   }
 ];
 
@@ -49,15 +74,20 @@ const SAMPLE_QUESTIONS = [
   "LPG cylinder ke liye BIS license chahiye kya?",
   "Registered jeweller kaise bane hallmarking ke liye?",
   "How does a manufacturer get the ISI mark?",
-  "Is FSSAI license same as BIS certification?"
+  "Is FSSAI license same as BIS certification?",
+  "What is the standard for drinking water?",
+  "Are toys required to have an ISI mark?",
+  "Which standard applies to medical devices?",
+  "What are the requirements for safety shoes?",
+  "Is there a BIS standard for milk powder?"
 ];
 
 const STOPWORDS = new Set([
-  "a","an","the","is","are","for","of","to","in","on","and","or","do","does",
-  "i","my","me","need","needs","what","how","which","can","get","gets",
-  "required","require","about","with","this","that","it","be","was","were",
-  "should","would","could","have","has","had","if","not","no","yes","please",
-  "tell","explain","kya","hai","ke","liye","kaise","chahiye","bane","same","as"
+  "a", "an", "the", "is", "are", "for", "of", "to", "in", "on", "and", "or", "do", "does",
+  "i", "my", "me", "need", "needs", "what", "how", "which", "can", "get", "gets",
+  "required", "require", "about", "with", "this", "that", "it", "be", "was", "were",
+  "should", "would", "could", "have", "has", "had", "if", "not", "no", "yes", "please",
+  "tell", "explain", "kya", "hai", "ke", "liye", "kaise", "chahiye", "bane", "same", "as"
 ]);
 
 function tokenize(str) {
@@ -124,7 +154,7 @@ export default function App() {
           role: "assistant",
           grounded: false,
           content:
-            "This isn't covered in the sample knowledge base. Try asking about hallmarking, ISI certification, CRS registration, helmet standards, LPG cylinders, or BIS testing labs.",
+            "This isn't covered in the sample knowledge base. Try asking about hallmarking, drinking water, toy safety, medical devices, LPG cylinders, or testing labs.",
           sources: []
         }
       ]);
@@ -134,29 +164,29 @@ export default function App() {
     setLoading(true);
     const context = hits.map((h) => `[${h.code}] ${h.title}\n${h.text}`).join("\n\n---\n\n");
 
-      // MOCK LLM CALL FOR DEMO
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      let answer = "";
-      
-      // Simple logic to generate a contextual response based on the top hit
-      if (hits.length > 0) {
-        const topHit = hits[0];
-        answer = `Based on our guidelines for ${topHit.title}, here is the information: ${topHit.text}`;
-      } else {
-        answer = "I couldn't find specific details in my knowledge base regarding your query.";
+    // MOCK LLM CALL FOR DEMO
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    let answer = "";
+
+    // Simple logic to generate a contextual response based on the top hit
+    if (hits.length > 0) {
+      const topHit = hits[0];
+      answer = `Based on our guidelines for ${topHit.title}, here is the information: ${topHit.text}`;
+    } else {
+      answer = "I couldn't find specific details in my knowledge base regarding your query.";
+    }
+
+    let parsed = { grounded: true, answer: answer, sources: hits.map((h) => h.code) };
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        grounded: parsed.grounded !== false,
+        content: parsed.answer || "I couldn't generate an answer from the knowledge base just now.",
+        sources: parsed.sources && parsed.sources.length ? parsed.sources : hits.map((h) => h.code)
       }
-
-      let parsed = { grounded: true, answer: answer, sources: hits.map((h) => h.code) };
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          grounded: parsed.grounded !== false,
-          content: parsed.answer || "I couldn't generate an answer from the knowledge base just now.",
-          sources: parsed.sources && parsed.sources.length ? parsed.sources : hits.map((h) => h.code)
-        }
-      ]);
+    ]);
     setLoading(false);
   }
 
@@ -221,22 +251,14 @@ export default function App() {
         }
         .bsa-main {
           display: grid;
-          grid-template-columns: 210px 1fr;
+          grid-template-columns: 220px 1fr;
           gap: 0;
           background: var(--paper);
           border-radius: 0 0 10px 10px;
           overflow: hidden;
+          height: 610px;
         }
-        @media (max-width: 720px) {
-          .bsa-main { grid-template-columns: 1fr; }
-          .bsa-kb {
-            flex-direction: row !important;
-            overflow-x: auto;
-            border-right: none !important;
-            border-bottom: 1px dashed var(--paper-line);
-          }
-          .bsa-kb-item { min-width: 170px; flex: 0 0 auto; }
-        }
+
         .bsa-kb {
           display: flex;
           flex-direction: column;
@@ -244,6 +266,7 @@ export default function App() {
           padding: 14px 10px;
           background: #E4DCC4;
           border-right: 1px dashed var(--paper-line);
+          overflow-y: auto;
         }
         .bsa-kb-label {
           display: flex;
@@ -430,6 +453,24 @@ export default function App() {
           color: #B9C3CE;
           padding-top: 10px;
         }
+        @media (max-width: 720px) {
+          .bsa-main { 
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+            height: auto;
+            min-height: 720px;
+          }
+          .bsa-chat-col {
+            min-height: 580px;
+          }
+          .bsa-kb {
+            flex-direction: row !important;
+            overflow-x: auto;
+            border-right: none !important;
+            border-bottom: 1px dashed var(--paper-line);
+          }
+          .bsa-kb-item { min-width: 170px; flex: 0 0 auto; }
+        }
       `}</style>
 
       <div className="bsa-shell">
@@ -522,7 +563,7 @@ export default function App() {
             </div>
           </div>
         </div>
-        <div className="bsa-disclaimer">Demo knowledge base — 8 sample BIS topics only, for illustration, not exhaustive or legally authoritative.</div>
+        <div className="bsa-disclaimer">Demo knowledge base — 13 sample BIS topics only, for illustration, not exhaustive or legally authoritative.</div>
       </div>
     </div>
   );
